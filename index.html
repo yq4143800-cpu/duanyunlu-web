@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
@@ -99,6 +99,118 @@ body {
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="断云录">
+	<style>
+#rotate-hint {
+	display: none;
+	position: fixed;
+	inset: 0;
+	z-index: 9999;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 1rem;
+	text-align: center;
+	background: #0e0d0c;
+	color: #e8e0d1;
+	font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+	touch-action: none;
+}
+#rotate-hint.show { display: flex; }
+#rotate-hint svg { width: 84px; height: 84px; animation: rotate-nudge 2.4s ease-in-out infinite; }
+#rotate-hint .t { font-size: 1.35rem; letter-spacing: 0.12em; color: #d6b266; }
+#rotate-hint .s { font-size: 0.85rem; letter-spacing: 0.06em; color: #9c9589; }
+#rotate-hint button {
+	margin-top: 0.6rem;
+	padding: 0.55rem 1.4rem;
+	background: #2a251f;
+	color: #cfc8bb;
+	border: 1px solid #5a4c33;
+	border-radius: 3px;
+	font-size: 0.85rem;
+	font-family: inherit;
+}
+@keyframes rotate-nudge {
+	0%, 18% { transform: rotate(0deg); }
+	52%, 82% { transform: rotate(-90deg); }
+	100% { transform: rotate(-90deg); }
+}
+	</style>
+	<script>
+(function () {
+	var hint = null;
+	var allowPortrait = false;
+	function coarse() {
+		return window.matchMedia("(pointer: coarse)").matches || (navigator.maxTouchPoints || 0) > 0 ||
+			/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "");
+	}
+	function portrait() {
+		return window.innerHeight > window.innerWidth;
+	}
+	function ensureHint() {
+		if (hint && hint.isConnected) {
+			return true;
+		}
+		if (!document.body) {
+			return false;
+		}
+		hint = document.createElement("div");
+		hint.id = "rotate-hint";
+		hint.innerHTML =
+			'<svg viewBox="0 0 48 80" fill="none" stroke="#d6b266" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' +
+			'<rect x="12" y="8" width="24" height="64" rx="4"/><line x1="21" y1="65" x2="27" y2="65"/></svg>' +
+			'<div class="t">请将手机横过来</div>' +
+			'<div class="s">断云录为横屏游戏</div>' +
+			'<button type="button">以竖屏继续</button>';
+		hint.querySelector("button").addEventListener("click", function (e) {
+			e.stopPropagation();
+			allowPortrait = true;
+			update();
+		});
+		document.body.appendChild(hint);
+		return true;
+	}
+	function update() {
+		var on = coarse() && portrait() && !allowPortrait;
+		if (on && ensureHint()) {
+			hint.classList.add("show");
+		} else if (hint && hint.isConnected) {
+			hint.classList.remove("show");
+		}
+	}
+	function lockLandscape() {
+		if (!coarse()) {
+			return;
+		}
+		var el = document.documentElement;
+		var req = el.requestFullscreen || el.webkitRequestFullscreen;
+		var entered = null;
+		try {
+			if (req && !document.fullscreenElement && !document.webkitFullscreenElement) {
+				entered = req.call(el);
+			}
+		} catch (e) {
+			entered = null;
+		}
+		Promise.resolve(entered).catch(function () {}).then(function () {
+			try {
+				if (screen.orientation && screen.orientation.lock) {
+					return screen.orientation.lock("landscape");
+				}
+			} catch (e) {}
+			return null;
+		}).catch(function () {});
+	}
+	function schedule() {
+		setTimeout(update, 120);
+	}
+	window.addEventListener("resize", update);
+	window.addEventListener("orientationchange", schedule);
+	document.addEventListener("DOMContentLoaded", update);
+	window.addEventListener("load", update);
+	window.addEventListener("pointerdown", lockLandscape, { once: true, capture: true });
+	update();
+})();
+	</script>
 	</head>
 	<body>
 		<canvas id="canvas">
