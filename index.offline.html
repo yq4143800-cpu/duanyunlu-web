@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>断云录 · 当前离线</title>
+		<style>
+html {
+	background-color: #0e0d0c;
+	color: #e8e0d1;
+}
+body {
+	font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+	margin: 0;
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	padding: 0 1.5rem;
+	box-sizing: border-box;
+	text-align: center;
+}
+h1 {
+	color: #d6b266;
+	font-size: 1.6rem;
+	font-weight: normal;
+	letter-spacing: 0.2em;
+	margin: 0 0 1.2rem;
+}
+p {
+	margin: 0.5rem 0;
+	line-height: 1.7;
+	color: #cfc8bb;
+	max-width: 28rem;
+}
+small {
+	display: block;
+	margin-top: 1.2rem;
+	color: #8f897e;
+}
+button {
+	display: block;
+	padding: 0.8rem 2.4rem;
+	margin-top: 2rem;
+	background: #2a251f;
+	color: #e8e0d1;
+	border: 1px solid #d6b266;
+	border-radius: 3px;
+	font-size: 1rem;
+	font-family: inherit;
+}
+		</style>
+	</head>
+	<body>
+		<h1>断云录</h1>
+		<p>当前处于离线状态，游戏的首次加载还没有完成。</p>
+		<p>联网打开一次并等待进入标题画面后，之后即使断网也可以从桌面图标或本页离线游玩。</p>
+		<button type="button">重新加载</button>
+		<small>如果已经联网进入过游戏，请检查浏览器是否清除了站点数据。</small>
+		<script>
+document.querySelector('button').addEventListener('click', () => {
+	window.location.reload();
+});
+		</script>
+	</body>
+</html>
